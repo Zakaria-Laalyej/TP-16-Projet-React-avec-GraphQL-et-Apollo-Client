@@ -6,9 +6,15 @@
 export function formatDate(rawDate) {
   if (!rawDate) return '—';
   const normalized = typeof rawDate === 'string'
-    ? rawDate.replace(' ', 'T').replace(/\.0$/, '')
+    ? rawDate
+        .replace(' ', 'T')
+        .replace(/\.0$/, '')
+        .replace(/T(\d{2}:\d{2}:\d{2})/g, (m) => m)
     : rawDate;
-  const parsed = new Date(normalized);
+  const candidate = typeof rawDate === 'string' && /^[A-Za-z]{3}\s/.test(rawDate)
+    ? rawDate.replace(/\s+(WEST|WET|CET|CEST)\s+/i, ' ')
+    : normalized;
+  const parsed = new Date(candidate);
   if (Number.isNaN(parsed.getTime())) {
     return String(rawDate);
   }
